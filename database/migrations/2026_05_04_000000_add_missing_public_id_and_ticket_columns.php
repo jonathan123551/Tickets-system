@@ -53,6 +53,16 @@ return new class extends Migration
                 $table->string('qr_image_path')->nullable()->change();
             });
         }
+
+        // show_times.available_tickets was declared NOT NULL but
+        // ShowTimeController::store() never supplies it (the field on
+        // the admin form is optional). Make it nullable so leaving the
+        // form field blank doesn't 500 on insert.
+        if (Schema::hasColumn('show_times', 'available_tickets')) {
+            Schema::table('show_times', function (Blueprint $table) {
+                $table->unsignedInteger('available_tickets')->nullable()->change();
+            });
+        }
     }
 
     public function down(): void
