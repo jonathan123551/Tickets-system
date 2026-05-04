@@ -1,225 +1,135 @@
 @extends('layouts.app')
 
-@section('title', 'حجز تذاكر - ' . $showTime->show->title)
+@section('title', 'حجز - ' . $showTime->show->title)
 
 @section('content')
-<section class="max-w-5xl mx-auto px-4">
+<section class="max-w-2xl mx-auto space-y-6">
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <a href="{{ route('shows.show', $showTime->show) }}"
+       class="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white">
+        <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        رجوع
+    </a>
 
-        {{-- ======================
-        | 🎭 DETAILS + PAYMENT
-        ======================= --}}
-<div class="md:col-span-1 relative
-    bg-black/50
-    border border-amber-400/40
-    rounded-3xl p-5 space-y-4
-    shadow-[0_0_100px_rgba(250,204,21,0.3)]">
-
-    <h2 class="text-sm font-semibold text-amber-300">🎭 تفاصيل العرض</h2>
-
-    <p class="text-sm text-white font-medium">
-        {{ $showTime->show->title }}
-    </p>
-
-    <div class="space-y-1 text-xs text-gray-300">
-        <p>📅 {{ \Carbon\Carbon::parse($showTime->date)->format('d-m-Y') }}</p>
-        <p>⏰ {{ \Carbon\Carbon::parse($showTime->time)->format('g:i A') }}</p>
-        <p class="text-amber-300 font-semibold">
-            🎟️ {{ $showTime->ticket_price }} جنيه
-        </p>
+    <div class="card rounded-2xl p-5">
+        <h1 class="text-xl font-bold mb-2">{{ $showTime->show->title }}</h1>
+        <div class="flex flex-wrap gap-2 text-xs text-slate-300">
+            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                {{ \Carbon\Carbon::parse($showTime->date)->format('d/m/Y') }}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                {{ \Carbon\Carbon::parse($showTime->time)->format('g:i A') }}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-300 font-semibold">
+                {{ $showTime->ticket_price }} جنيه / تذكرة
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">
+                متاح: {{ $remaining }}
+            </span>
+        </div>
     </div>
 
-    {{-- خطوة 1 --}}
-    <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4 space-y-2">
+    <div class="card rounded-2xl p-5 md:p-6">
+        <h2 class="text-base font-semibold mb-4">بيانات الحاجز</h2>
 
-        <h3 class="text-xs text-amber-300 font-semibold">
-            خطوة 1: حوّل قيمة التذكرة
-        </h3>
+        @if ($errors->any())
+            <div class="mb-4 bg-rose-500/10 border border-rose-500/40 text-rose-200 text-xs rounded-xl p-3">
+                <ul class="space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>• {{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-        <p class="text-[11px] text-gray-400">
-            حوّل {{ $showTime->ticket_price }} جنيه على أحد الأرقام التالية:
-        </p>
+        <form action="{{ route('bookings.store', $showTime) }}" method="POST" id="bookingForm" class="space-y-4">
+            @csrf
 
-        <div class="bg-white/5 rounded-xl p-2">
-            <p class="text-[10px] text-gray-400">📱 محفظة</p>
-            <p class="text-sm font-bold text-white">{{ $transferWallet }}</p>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-2">
-            <p class="text-[10px] text-gray-400">⚡ InstaPay</p>
-            <p class="text-sm font-bold text-white">{{ $transferInsta }}</p>
-        </div>
-
-    </div>
-
-</div>
-        {{-- ======================
-        | 📝 FORM
-        ======================= --}}
-        <div class="md:col-span-2 bg-black/50 border border-white/10 rounded-3xl p-6 space-y-4">
-
-            <h2 class="text-sm font-semibold text-amber-300">
-                خطوة 2: ارفع Screenshot وكمّل البيانات
-            </h2>
-
-            @if ($errors->any())
-                <div class="bg-red-500/10 border border-red-500/40 text-red-200 text-xs rounded-xl p-3">
-                    <ul class="space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>• {{ $error }}</li>
-                        @endforeach
-                    </ul>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-semibold">عدد التذاكر</div>
+                    <div class="text-[11px] text-slate-400">حد أقصى {{ min(10, $remaining) }} تذكرة</div>
                 </div>
-            @endif
-
-            <form action="{{ route('bookings.store', $showTime) }}"
-                  method="POST"
-                  enctype="multipart/form-data"
-                  id="bookingForm"
-                  class="space-y-4">
-                @csrf
-
-                {{-- 👥 عدد التذاكر --}}
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
-                    <label class="text-xs font-semibold text-white">
-                        👥 عدد التذاكر
-                    </label>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="changeCount(-1)" class="px-3 py-1 rounded bg-white/10">-</button>
-
-                        <span id="ticketsCount" class="text-white font-bold">1</span>
-
-                        <button type="button" onclick="changeCount(1)" class="px-3 py-1 rounded bg-white/10">+</button>
-                    </div>
-
-                    <input type="hidden" name="tickets_count" id="tickets_count" value="1">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="changeCount(-1)"
+                            class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 transition text-lg leading-none">−</button>
+                    <span id="ticketsCount" class="w-8 text-center font-bold">1</span>
+                    <button type="button" onclick="changeCount(1)"
+                            class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 transition text-lg leading-none">+</button>
                 </div>
+            </div>
 
-                {{-- 👤 الأشخاص --}}
-                <div id="namesContainer" class="space-y-3"></div>
+            <div id="namesContainer" class="space-y-3"></div>
 
-                {{-- Screenshot --}}
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
-                    <label class="text-xs font-semibold text-white">
-                        📸 Screenshot التحويل
-                    </label>
+            <div class="flex items-center justify-between bg-brand-500/10 border border-brand-500/30 rounded-xl px-4 py-3">
+                <span class="text-xs text-brand-200">المجموع</span>
+                <span class="text-lg font-bold text-brand-100">
+                    <span id="totalPrice">{{ $showTime->ticket_price }}</span>
+                    <span class="text-sm font-normal">جنيه</span>
+                </span>
+            </div>
 
-                    <input type="file"
-                           name="payment_screenshot"
-                           id="screenshot"
-                           accept="image/*"
-                           class="w-full text-xs text-gray-300">
-                </div>
+            <button type="submit"
+                    class="btn-primary w-full px-4 py-3 rounded-xl text-sm font-semibold">
+                تأكيد الحجز
+            </button>
 
-                <button type="submit"
-                        id="submitBtn"
-                        disabled
-                        class="px-6 py-2.5 rounded-full
-                               bg-gray-600 text-black text-sm font-semibold
-                               cursor-not-allowed transition">
-                    إرسال طلب الحجز
-                </button>
-            </form>
-        </div>
-
+            <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+                بعد الإرسال يدخل الحجز قائمة المراجعة. هتوصلك التذكرة على واتساب فور موافقة الإدارة.
+            </p>
+        </form>
     </div>
 </section>
 
-
-{{-- ======================
-| SCRIPT
-====================== --}}
 <script>
+    const ticketPrice = {{ (int) $showTime->ticket_price }};
+    const maxTickets  = {{ min(10, $remaining) }};
 
-let count = 1;
-const maxTickets = {{ max(0, $showTime->total_tickets - $showTime->bookings()
-    ->whereIn('status',['approved','pending'])
-    ->sum('tickets_count')) }};
+    let count = 1;
 
-const namesContainer = document.getElementById('namesContainer');
-const ticketsInput = document.getElementById('tickets_count');
-const countDisplay = document.getElementById('ticketsCount');
-
-function renderNames() {
-    namesContainer.innerHTML = '';
-
-    for (let i = 1; i <= count; i++) {
-        namesContainer.innerHTML += `
-            <div class="space-y-2 bg-black/40 border border-white/10 rounded-xl p-3">
-
-                <input type="text"
-                    name="names[]"
-                    placeholder="اسم الشخص ${i}"
-                    class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm text-white"
-                    required>
-
-                <input type="text"
-                    name="phones[]"
-                    placeholder="رقم موبايل واتساب ${i}"
-                    class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm text-white"
-                    required>
-
-            </div>
-        `;
-    }
-}
-
-function changeCount(val) {
-    count += val;
-
-    if (count < 1) count = 1;
-
-    if (count > maxTickets) {
-        count = maxTickets;
-
-        alert("❌ لا يوجد تذاكر متاحة، المتاح: " + maxTickets);
+    function buildNameRow(index) {
+        return `
+            <div class="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
+                <div class="text-xs text-slate-400">التذكرة #${index + 1}</div>
+                <input type="text" name="names[]"
+                       placeholder="الاسم بالكامل"
+                       value="${oldNames[index] ?? ''}"
+                       required
+                       class="w-full bg-slate-950/50 border border-white/10 rounded-lg px-3 py-2 text-sm
+                              focus:outline-none focus:border-brand-500">
+                <input type="tel" name="phones[]"
+                       placeholder="رقم الموبايل (مثال: 01XXXXXXXXX)"
+                       value="${oldPhones[index] ?? ''}"
+                       required
+                       class="w-full bg-slate-950/50 border border-white/10 rounded-lg px-3 py-2 text-sm
+                              focus:outline-none focus:border-brand-500">
+            </div>`;
     }
 
-    countDisplay.innerText = count;
-    ticketsInput.value = count;
-
-    renderNames();
-}
-
-renderNames();
-
-
-// ===== زرار الإرسال =====
-const screenshotInput = document.getElementById('screenshot');
-const submitBtn = document.getElementById('submitBtn');
-const bookingForm = document.getElementById('bookingForm');
-
-let screenshotReady = false;
-let isSubmitting = false;
-
-function updateButton() {
-    if (screenshotReady && !isSubmitting) {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('bg-gray-600', 'cursor-not-allowed');
-        submitBtn.classList.add('bg-amber-400');
-    } else {
-        submitBtn.disabled = true;
-    }
-}
-
-screenshotInput.addEventListener('change', () => {
-    screenshotReady = screenshotInput.files.length > 0;
-    updateButton();
-});
-
-bookingForm.addEventListener('submit', function (e) {
-    if (isSubmitting) {
-        e.preventDefault();
-        return false;
+    function render() {
+        const container = document.getElementById('namesContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            container.insertAdjacentHTML('beforeend', buildNameRow(i));
+        }
+        document.getElementById('ticketsCount').innerText = count;
+        document.getElementById('totalPrice').innerText = (count * ticketPrice).toLocaleString();
     }
 
-    isSubmitting = true;
-    submitBtn.disabled = true;
-    submitBtn.innerText = 'جاري الإرسال...';
-});
+    function changeCount(delta) {
+        const next = count + delta;
+        if (next < 1 || next > maxTickets) return;
+        count = next;
+        render();
+    }
 
+    const oldNames  = @json(old('names', [])); // eslint-disable-line
+    const oldPhones = @json(old('phones', []));
+
+    if (oldNames.length > 0) count = Math.min(oldNames.length, maxTickets);
+    render();
 </script>
-
 @endsection

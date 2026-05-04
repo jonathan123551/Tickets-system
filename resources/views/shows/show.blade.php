@@ -1,157 +1,126 @@
-{{-- resources/views/shows/show.blade.php --}}
 @extends('layouts.app')
 
 @section('title', $show->title)
 
 @section('content')
 
-    <p class="text-xs text-amber-400 mb-4">
-        ❤ رسالتنا: نجول… نصرخ… فيزداد العقل وعيًا ❤
-    </p>
+    <section class="space-y-8">
 
-    <section class="space-y-6">
-
-        {{-- صورة + وصف العرض --}}
-        <div class="flex flex-col md:flex-row gap-6">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
 
             @if($show->poster_path)
-                <div class="relative w-full md:w-72 overflow-hidden rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(250,204,21,0.25)]">
+                <div class="w-full md:w-72 lg:w-80 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
                     <img src="{{ $show->poster_path }}"
-                        alt="{{ $show->title }}"
-                        class="w-full h-96 object-cover transform hover:scale-[1.03] transition-transform duration-500">
-
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none"></div>
-
-                    <div class="absolute top-3 right-3 text-[11px] px-2 py-1 rounded-full bg-black/70 border border-white/20 text-gray-100">
-                        🎭 عرض مسرحي
-                    </div>
+                         alt="{{ $show->title }}"
+                         class="w-full h-full object-cover">
                 </div>
             @endif
 
-            <div class="flex-1 space-y-3">
-                <h1 class="text-2xl md:text-3xl font-bold">{{ $show->title }}</h1>
+            <div class="flex-1 min-w-0">
+                <a href="{{ route('shows.index') }}"
+                   class="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white mb-3">
+                    <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                    رجوع إلى كل العروض
+                </a>
 
-                <p class="text-sm text-gray-300 leading-relaxed whitespace-pre-line">
-                    {{ $show->description }}
-                </p>
+                <h1 class="text-2xl md:text-3xl font-bold mb-3">{{ $show->title }}</h1>
 
-                <div class="mt-3 flex flex-wrap gap-2 text-[11px] text-gray-300">
-                    <span class="px-2 py-1 rounded-full bg-white/5 border border-white/10">
-                        🎟️ حجز إلكتروني + تذكرة QR
+                @if($show->description)
+                    <p class="text-sm md:text-base text-slate-300 leading-relaxed whitespace-pre-line">
+                        {{ $show->description }}
+                    </p>
+                @endif
+
+                <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                        حجز إلكتروني
+                    </span>
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                        تذكرة QR
                     </span>
                 </div>
             </div>
-
         </div>
 
-        {{-- المواعيد --}}
-        <div class="space-y-3">
-            <h2 class="text-lg font-semibold">المواعيد المتاحة</h2>
+        <div>
+            <h2 class="text-lg font-semibold mb-3">المواعيد المتاحة</h2>
 
             <div class="space-y-3">
-
                 @forelse($show->showTimes as $time)
-
                     @php
-                        $totalTickets = $time->total_tickets;
-
                         $reserved = \App\Models\Booking::where('show_time_id', $time->id)
-                            ->whereIn('status', ['approved','pending'])
+                            ->whereIn('status', ['approved', 'pending'])
                             ->sum('tickets_count');
-
-                        $remaining = $totalTickets - $reserved;
-
-                        $isSoldOut = $time->is_sold_out || $remaining <= 0;
-                        $fewTickets = $remaining > 0 && $remaining <= 10;
+                        $remaining  = max(0, $time->total_tickets - $reserved);
+                        $isSoldOut  = $time->is_sold_out || $remaining <= 0;
+                        $fewLeft    = ! $isSoldOut && $remaining <= 10;
                     @endphp
 
-                    <div class="relative bg-black/40 border border-white/10 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3
-                        @if($isSoldOut) opacity-60 @endif">
+                    <div class="card rounded-2xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4
+                                {{ $isSoldOut ? 'opacity-60' : '' }}">
 
-                        {{-- الشريط الجانبي --}}
-                        <div class="absolute right-0 top-0 bottom-0 w-1 rounded-r-2xl
-                            @if($isSoldOut)
-                                bg-red-500
-                            @elseif($fewTickets)
-                                bg-amber-400
-                            @else
-                                bg-emerald-400
-                            @endif">
-                        </div>
-
-                        <div class="pr-3">
-                            <div class="text-sm font-medium">
-                                {{ $time->date->format('d/m/Y') }}
-                                •
-                                {{ \Carbon\Carbon::parse($time->time)->format('g:i A') }}
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center
+                                        bg-brand-500/10 border border-brand-500/30 text-brand-300">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                                </svg>
                             </div>
 
-                            <div class="text-xs text-gray-400 mt-1 flex flex-wrap gap-2 items-center">
-
-                                <span>
-                                    سعر التذكرة:
-                                    <span class="text-amber-300 font-semibold">
-                                        {{ $time->ticket_price }} جنيه
+                            <div>
+                                <div class="font-semibold text-sm md:text-base">
+                                    {{ $time->date->format('d/m/Y') }}
+                                    <span class="text-slate-400">•</span>
+                                    {{ \Carbon\Carbon::parse($time->time)->format('g:i A') }}
+                                </div>
+                                <div class="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+                                    <span>سعر التذكرة:
+                                        <span class="text-brand-300 font-semibold">
+                                            {{ $time->ticket_price }} جنيه
+                                        </span>
                                     </span>
-                                </span>
-
-                                <span class="text-[11px] px-2 py-0.5 rounded-full
-                                    @if($isSoldOut)
-                                        bg-red-500/15 text-red-200 border border-red-500/40
-                                    @elseif($fewTickets)
-                                        bg-amber-400/15 text-amber-200 border border-amber-400/40
-                                    @else
-                                        bg-emerald-500/15 text-emerald-200 border border-emerald-500/40
-                                    @endif
-                                ">
 
                                     @if($isSoldOut)
-                                        Sold Out
-                                    @elseif($fewTickets)
-                                        مقاعد محدودة: {{ $remaining }}
+                                        <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-500/30">
+                                            مكتمل العدد
+                                        </span>
+                                    @elseif($fewLeft)
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/30">
+                                            متبقي {{ $remaining }} فقط
+                                        </span>
                                     @else
-                                        Available
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">
+                                            متاح
+                                        </span>
                                     @endif
-
-                                </span>
-
+                                </div>
                             </div>
                         </div>
 
-                        <div class="pl-1">
+                        <div class="md:text-left">
                             @if($isSoldOut)
-                                <span class="inline-flex items-center px-3 py-1 text-xs rounded-full bg-red-500/20 text-red-300 border border-red-500/40">
-                                    Sold Out
+                                <span class="inline-flex px-4 py-2 rounded-xl bg-white/5 text-slate-400 text-sm cursor-not-allowed">
+                                    غير متاح
                                 </span>
                             @else
                                 <a href="{{ route('bookings.create', $time) }}"
-                                   class="inline-flex items-center px-4 py-1.5 text-sm rounded-full
-                                   @if($fewTickets)
-                                       bg-amber-400 text-black hover:bg-amber-300
-                                   @else
-                                       bg-emerald-400 text-black hover:bg-emerald-300
-                                   @endif
-                                   font-medium transition">
+                                   class="btn-primary inline-flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold">
                                     احجز الآن
                                 </a>
                             @endif
                         </div>
-
                     </div>
-
                 @empty
-                    <p class="text-xs text-gray-400">
+                    <div class="card rounded-2xl p-6 text-sm text-slate-400 text-center">
                         لا توجد مواعيد متاحة حاليًا لهذا العرض.
-                    </p>
+                    </div>
                 @endforelse
-
             </div>
         </div>
-
-        <a href="{{ route('shows.index') }}" class="text-sm text-gray-300 hover:text-amber-300">
-            ← رجوع لكل العروض
-        </a>
-
     </section>
-
 @endsection

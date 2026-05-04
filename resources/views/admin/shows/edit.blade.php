@@ -38,13 +38,13 @@
             <label class="text-xs mb-1">اسم العرض</label>
             <input type="text" name="title"
                    value="{{ old('title', $show->title) }}"
-                   class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:border-amber-400">
+                   class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:border-brand-500">
         </div>
 
         <div>
             <label class="text-xs mb-1">الوصف</label>
             <textarea name="description" rows="4"
-                      class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:border-amber-400">{{ old('description', $show->description) }}</textarea>
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:border-brand-500">{{ old('description', $show->description) }}</textarea>
         </div>
 
         {{-- Poster --}}
@@ -125,7 +125,7 @@
 </div>
 
 <button type="submit"
-        class="w-full sm:w-auto px-6 py-2 rounded-full bg-amber-400 text-black text-sm hover:bg-amber-300 transition">
+        class="w-full sm:w-auto px-6 py-2 rounded-full btn-primary text-sm hover:brightness-110 transition">
     حفظ التعديلات
 </button>
 

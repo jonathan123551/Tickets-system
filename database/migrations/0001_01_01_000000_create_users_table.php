@@ -35,14 +35,6 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
-        DB::table('users')->insert([
-    'name' => 'Admin',
-    'email' => 'elsar5ateam2026@gmail.com',
-    'password' => bcrypt('elsar5a@admin'),
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
     }
 
     /**

@@ -1,17 +1,16 @@
-# Render Blueprint for elsar5ateam
+# Render Blueprint for the tickets system.
 # Docs: https://render.com/docs/blueprint-spec
 #
 # This file provisions the web service. The Postgres database is hosted
-# externally on Neon (free tier with no expiration) so the user only needs
-# to paste the Neon connection string into DB_URL after first deploy.
+# externally (e.g. Neon free tier) so the user only needs to paste the
+# connection string into DB_URL after first deploy.
 #
-# Service URL after first deploy: https://elsar5ateam.onrender.com
-# (If "elsar5ateam" is taken on Render, change `name` below before
-# creating the Blueprint — the rest of the file does not depend on it.)
+# Pick a unique service name below — the URL will be
+# https://<name>.onrender.com.
 
 services:
   - type: web
-    name: elsar5ateam
+    name: tickets-system
     runtime: docker
     plan: free
     region: frankfurt
@@ -21,13 +20,13 @@ services:
     envVars:
       # --- App identity ---
       - key: APP_NAME
-        value: "Elsar5a Team"
+        value: "Tickets"
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
         value: "false"
       - key: APP_URL
-        value: https://elsar5ateam.onrender.com
+        value: https://tickets-system.onrender.com
       - key: APP_LOCALE
         value: ar
       - key: APP_FALLBACK_LOCALE
@@ -85,7 +84,7 @@ services:
       - key: MAIL_FROM_ADDRESS
         value: hello@example.com
       - key: MAIL_FROM_NAME
-        value: "Elsar5a Team"
+        value: "Tickets"
 
       # --- Trust Render's load balancer so HTTPS, host, and IP are correct ---
       - key: TRUSTED_PROXIES
@@ -93,4 +92,4 @@ services:
 
       # --- Vite app name (used by any frontend assets) ---
       - key: VITE_APP_NAME
-        value: "Elsar5a Team"
+        value: "Tickets"

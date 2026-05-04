@@ -33,14 +33,14 @@
             <div>
                 <label class="block text-xs mb-1">اسم العرض</label>
                 <input type="text" name="title" value="{{ old('title') }}"
-                       class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+                       class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-brand-500">
             </div>
 
             {{-- وصف العرض --}}
             <div>
                 <label class="block text-xs mb-1">وصف العرض</label>
                 <textarea name="description" rows="4"
-                          class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-amber-400">{{ old('description') }}</textarea>
+                          class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm focus:outline-none focus:border-brand-500">{{ old('description') }}</textarea>
             </div>
 
             {{-- بوستر العرض --}}
@@ -143,7 +143,7 @@
 
             {{-- زر الحفظ --}}
             <button type="submit"
-                    class="mt-2 inline-flex items-center justify-center px-4 py-2 rounded-full bg-amber-400 text-black text-sm font-medium hover:bg-amber-300 transition">
+                    class="mt-2 inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary text-sm font-medium hover:brightness-110 transition">
                 اضافه العرض
                
             </button>

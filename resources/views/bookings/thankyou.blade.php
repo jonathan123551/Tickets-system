@@ -1,102 +1,44 @@
 @extends('layouts.app')
 
-@section('title', 'تم إرسال طلب الحجز')
+@section('title', 'تم الحجز')
 
 @section('content')
-<section class="max-w-lg mx-auto px-4">
+<section class="max-w-md mx-auto text-center space-y-6 py-10">
 
-    <div class="bg-black/50 border border-white/10 rounded-3xl p-6 sm:p-7 text-center space-y-5
-                shadow-[0_0_40px_rgba(250,204,21,0.15)]">
-
-        {{-- Icon --}}
-        <div class="mx-auto w-14 h-14 flex items-center justify-center rounded-full
-                    bg-amber-400/15 border border-amber-400/40 text-2xl">
-            🎟️
-        </div>
-
-        {{-- Title --}}
-        <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-amber-300">
-                تم إرسال طلب الحجز بنجاح
-            </h1>
-            <p class="text-xs sm:text-sm text-gray-300 mt-1">
-                شكراً يا <span class="font-semibold text-white">{{ $booking->full_name }}</span>
-            </p>
-        </div>
-
-        {{-- Booking Info --}}
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-gray-200 space-y-2 text-left">
-
-            <div class="flex justify-between">
-                <span class="text-gray-400">رقم الحجز</span>
-                <span class="font-mono text-amber-300">
-                    {{ $booking->reference_code }}
-                </span>
-            </div>
-
-            
-            <div class="flex justify-between">
-                <span class="text-gray-400">إجمالي المبلغ</span>
-                <span class="font-semibold text-emerald-300">
-                    {{ $booking->total_price }} جنيه
-                </span>
-            </div>
-        </div>
-
-        {{-- IMPORTANT NOTICE --}}
-        <div class="bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 text-left space-y-2">
-
-            <div class="flex items-center gap-2 text-amber-300 font-semibold text-sm">
-                ⏳ الخطوة الجاية
-            </div>
-
-       <ul class="space-y-3 text-xs sm:text-sm text-gray-200 leading-relaxed text-right">
-
-    <li class="relative pr-5 before:content-[''] before:absolute before:right-0 before:top-[0.55em]
-               before:w-2 before:h-2 before:rounded-full before:bg-amber-300">
-        يتم <span class="text-white font-semibold">مراجعة عملية الدفع</span>
-        والتأكد من التحويل.
-    </li>
-
-    <li class="relative pr-5 before:content-[''] before:absolute before:right-0 before:top-[0.55em]
-               before:w-2 before:h-2 before:rounded-full before:bg-emerald-300">
-        بعد <span class="text-emerald-300 font-semibold">تأكيد الحجز</span>،
-        سيتم إرسال <span class="text-white font-semibold">التذكرة</span>
-        مباشرة على <span class="text-white font-semibold">رقم الواتساب المُسجَّل</span>.
-    </li>
-
-    <li class="relative pr-5 before:content-[''] before:absolute before:right-0 before:top-[0.55em]
-               before:w-2 before:h-2 before:rounded-full before:bg-sky-300">
-        عملية المراجعة قد تستغرق بحد أقصى
-        <span class="text-white font-semibold">24 ساعة</span>.
-    </li>
-
-</ul>
-
-
-
-
-
-        </div>
-
-        {{-- Footer Note --}}
-        <p class="text-[11px] text-gray-400 leading-relaxed">
-            لو في أي مشكلة في التحويل أو البيانات، هنتواصل معاك قبل رفض الطلب.
-            <br>
-            متقلقش، طلبك محفوظ على السيستم ✨
-        </p>
-
-        {{-- Action --}}
-        <a href="{{ route('shows.index') }}"
-           class="inline-flex items-center justify-center w-full sm:w-auto
-                  px-5 py-2.5 rounded-full
-                  bg-white/10 border border-white/20
-                  text-xs sm:text-sm text-gray-200
-                  hover:bg-white/20 hover:border-white/30 transition">
-            الرجوع لصفحة العروض
-        </a>
-
+    <div class="inline-flex w-20 h-20 rounded-full items-center justify-center
+                bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 mx-auto">
+        <svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+        </svg>
     </div>
 
+    <div>
+        <h1 class="text-2xl font-bold mb-2">تم استلام طلبك</h1>
+        <p class="text-sm text-slate-300 leading-relaxed">
+            حجزك في انتظار اعتماد الإدارة. هتوصلك التذكرة مع كود الـ QR على واتساب فور الموافقة.
+        </p>
+    </div>
+
+    <div class="card rounded-2xl p-5 text-right">
+        <div class="text-xs text-slate-400 mb-1">رقم الحجز المرجعي</div>
+        <div class="font-mono text-lg text-brand-300">{{ $booking->reference_code }}</div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div>
+                <div class="text-[11px] text-slate-400">عدد التذاكر</div>
+                <div class="font-semibold">{{ $booking->tickets_count }}</div>
+            </div>
+            <div>
+                <div class="text-[11px] text-slate-400">الإجمالي</div>
+                <div class="font-semibold">{{ number_format($booking->total_price, 0) }} جنيه</div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ route('shows.index') }}"
+       class="btn-primary inline-flex px-5 py-2.5 rounded-xl text-sm font-semibold">
+        رجوع للعروض
+    </a>
 </section>
 @endsection

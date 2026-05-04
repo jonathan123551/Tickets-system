@@ -2,149 +2,125 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>@yield('title', 'فريق الصرخة المسرحي')</title>
+    <title>@yield('title', config('app.name', 'Tickets'))</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="{{ asset('images/sarkha-logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/sarkha-logo.png') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- Tailwind CSS CDN --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50:  '#eef2ff',
+                            100: '#e0e7ff',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
 
     <style>
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-
-        /* خلفية أجواء مسرح */
-        .stage-bg {
+            font-family: 'Cairo', 'Inter', system-ui, sans-serif;
             background:
-                radial-gradient(circle at top, rgba(255,255,255,0.14), transparent 55%),
-                radial-gradient(circle at 20% 0, rgba(251,191,36,0.2), transparent 60%),
-                radial-gradient(circle at 80% 0, rgba(239,68,68,0.25), transparent 60%),
-                #020617;
+                radial-gradient(circle at 0% 0%, rgba(99,102,241,0.18), transparent 45%),
+                radial-gradient(circle at 100% 0%, rgba(139,92,246,0.16), transparent 45%),
+                #0f172a;
+            min-height: 100vh;
         }
 
-        .scream-hero {
-            position: relative;
-            overflow: hidden;
-        }
-        .scream-hero::before {
-            content: "";
-            position: absolute;
-            inset: -40%;
-            background:
-                radial-gradient(circle at 10% 0, rgba(251,191,36,0.22), transparent 60%),
-                radial-gradient(circle at 90% 10%, rgba(248,113,113,0.28), transparent 60%);
-            opacity: 0.9;
-            filter: blur(30px);
-            z-index: -1;
-        }
-        .scream-border {
-            border-radius: 1.5rem;
-            background: linear-gradient(135deg, rgba(250,204,21,0.5), rgba(248,113,113,0.5));
-            padding: 1px;
-        }
-        .scream-card {
-            border-radius: 1.4rem;
-            background: radial-gradient(circle at top, rgba(15,23,42,0.95), rgba(2,6,23,0.96));
+        .card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            backdrop-filter: blur(8px);
         }
 
-        @keyframes screamGlow {
-            0%, 100% { text-shadow: 0 0 10px rgba(250,204,21,0.4); transform: translateY(0); }
-            50% { text-shadow: 0 0 22px rgba(248,113,113,0.9); transform: translateY(-2px); }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            transition: all .2s ease;
         }
-        .scream-title {
-            animation: screamGlow 2.4s ease-in-out infinite;
-        }
+        .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
-        @keyframes screamPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(250,204,21,0.0); }
-            50% { box-shadow: 0 0 35px 0 rgba(250,204,21,0.45); }
-        }
-        .scream-pulse {
-            animation: screamPulse 3s ease-in-out infinite;
-        }
-
-        .logo-light {
-            filter: drop-shadow(0 0 25px rgba(255,255,255,0.7));
-        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-    <style>
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-</style>
-
 </head>
-<body class="stage-bg min-h-screen text-gray-100">
+<body class="text-slate-100 min-h-screen flex flex-col">
 
-    {{-- Navbar --}}
-    <header class="border-b border-white/10 bg-black/40 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between">
+    {{-- Top navigation --}}
+    <header class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/70 backdrop-blur">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
 
-        {{-- اللوجو + الاسم --}}
-        <div class="flex items-center gap-2">
-            <img src="{{ asset('images/sarkha-logo.png') }}"
-                 class="w-10 h-10 object-contain invert brightness-125
-                        drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]"
-                 alt="فريق الصرخة المسرحي">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 group">
+                <span class="inline-flex w-9 h-9 rounded-xl items-center justify-center
+                             bg-gradient-to-br from-brand-500 to-violet-500 shadow-lg shadow-brand-500/30">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9.5a2.5 2.5 0 0 1 0 5V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3.5a2.5 2.5 0 0 1 0-5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v3.5z"/>
+                        <path d="M9 4v16"/>
+                    </svg>
+                </span>
+                <span class="font-bold tracking-tight text-base">
+                    {{ config('app.name', 'Tickets') }}
+                </span>
+            </a>
 
-            <div class="leading-tight">
-                <div class="text-sm font-semibold">
-                    فريق الصرخة المسرحي
-                </div>
-                <div class="text-[10px] text-gray-400">
-                </div>
-            </div>
+            <nav class="flex items-center gap-1 text-sm">
+                <a href="{{ route('shows.index') }}"
+                   class="px-3 py-1.5 rounded-full transition
+                          {{ request()->routeIs('shows.*') || request()->routeIs('home')
+                              ? 'bg-brand-500/15 text-brand-300 border border-brand-500/30'
+                              : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    العروض
+                </a>
+
+                @auth
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="px-3 py-1.5 rounded-full transition
+                              {{ request()->routeIs('admin.*')
+                                  ? 'bg-brand-500/15 text-brand-300 border border-brand-500/30'
+                                  : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                        لوحة التحكم
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit"
+                                class="px-3 py-1.5 rounded-full text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition">
+                            خروج
+                        </button>
+                    </form>
+                @endauth
+            </nav>
         </div>
+    </header>
 
-        {{-- الناف بار --}}
-        <nav
-            class="flex items-center gap-1 text-[11px] sm:text-sm font-medium
-                   bg-black/50 backdrop-blur px-2 py-1
-                   rounded-full border border-white/10">
-
-            {{-- Home --}}
-            <a href="{{ route('shows.index') }}"
-               class="px-2 py-1 rounded-full transition
-                      hover:bg-amber-400 hover:text-black
-                      {{ request()->routeIs('shows.index') ? 'bg-amber-400 text-black' : 'text-gray-300' }}">
-               الرئيسية
-            </a>
-
-            {{-- العروض السابقة --}}
-            <a href="{{ route('archive') }}"
-               class="px-2 py-1 rounded-full transition
-                      hover:bg-amber-400 hover:text-black
-                      {{ request()->routeIs('archive') ? 'bg-amber-400 text-black' : 'text-gray-300' }}">
-                العروض السابقة
-            </a>
-
-            {{-- About --}}
-            <a href="{{ route('about') }}"
-               class="px-2 py-1 rounded-full transition
-                      hover:bg-amber-400 hover:text-black
-                      {{ request()->routeIs('about') ? 'bg-amber-400 text-black' : 'text-gray-300' }}">
-                عن الفريق
-            </a>
-        </nav>
-
-    </div>
-</header>
-
-
-    {{-- المحتوى الرئيسي --}}
-    <main class="max-w-5xl mx-auto px-4 py-6 md:py-10">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-8 md:py-12">
         @yield('content')
     </main>
 
-    {{-- Footer --}}
-    <footer class="border-t border-white/10 bg-black/60 mt-10">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between text-xs text-gray-400 gap-2">
-            <div>© {{ now()->year }} فريق الصرخة المسرحي – نجول، نصرخ… فيزداد العقل وعيًا.</div>
-            <div class="flex gap-2">
-                <span>أجواء مسرح • حجز أونلاين • QR Tickets</span>
-            </div>
+    <footer class="border-t border-white/5 bg-slate-950/60">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>© {{ now()->year }} {{ config('app.name', 'Tickets') }}</div>
+            <div>حجز إلكتروني • تذاكر QR</div>
         </div>
     </footer>
+
 </body>
 </html>

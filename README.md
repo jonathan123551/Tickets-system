@@ -1,59 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Tickets System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based event/ticket management system with a public booking flow and an admin dashboard. Approved bookings receive a QR-coded ticket on WhatsApp via the Meta Cloud API.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Public
+- Browse events and show times
+- Book tickets (name + phone) — no login required
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin
+- Create / edit / delete events (shows)
+- Manage show times, prices and available tickets
+- Review pending bookings, approve or reject
+- On approval, a personalised QR ticket is generated and sent to the booker's WhatsApp
+- Built-in QR scanner for verification at the gate
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- Laravel 12 (PHP 8.2+)
+- Tailwind CSS (CDN)
+- Cloudinary for image hosting (with local fallback)
+- `endroid/qr-code` for ticket QR generation
+- Meta WhatsApp Cloud API for ticket delivery
+- SQLite by default (PostgreSQL supported via `DB_URL` for production)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
 
-## Laravel Sponsors
+### Required environment variables
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```
+APP_NAME=Tickets
+APP_URL=http://localhost:8000
 
-### Premium Partners
+ADMIN_EMAIL=admin@example.com   # Email allowed to access /admin
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# WhatsApp Cloud API
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_ID=
+WHATSAPP_VERIFY_TOKEN=          # for the /webhook/whatsapp endpoint
 
-## Contributing
+# Cloudinary (optional)
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Routes (high level)
 
-## Code of Conduct
+| Method | URL                                  | Purpose                  |
+|--------|--------------------------------------|--------------------------|
+| GET    | `/`                                  | Public events list       |
+| GET    | `/shows/{show}`                      | Event details            |
+| GET    | `/book/{showTime}`                   | Booking form             |
+| POST   | `/book/{showTime}`                   | Submit booking (pending) |
+| GET    | `/login`                             | Admin login              |
+| GET    | `/admin`                             | Dashboard                |
+| GET    | `/admin/shows`                       | Manage events            |
+| GET    | `/admin/bookings`                    | Review bookings          |
+| POST   | `/admin/bookings/{booking}/approve`  | Approve & send WhatsApp  |
+| POST   | `/admin/bookings/{booking}/reject`   | Reject                   |
+| GET    | `/admin/scanner`                     | QR scanner               |
+| GET/POST | `/webhook/whatsapp`               | Meta WhatsApp webhook    |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Booking flow
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. User picks a show time and submits a booking with name(s) and phone(s).
+2. Booking is stored with `status = pending`.
+3. Admin reviews the booking from `/admin/bookings`.
+4. On **Approve**, the system generates a QR-coded ticket per attendee and sends it to the booker's WhatsApp.
+5. At the venue, the admin uses `/admin/scanner` to verify each ticket QR.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
